@@ -1,19 +1,21 @@
 """Extract the answer model's hidden states and answer log-probabilities for graded clues.
 
-One forward pass over  prompt + " " + pred + <eos>  gives:
-  feats_prompt  hidden states at the last prompt token ("Response:"), i.e. BEFORE the model answers
-  feats_answer  hidden states at the <eos> after the answer, i.e. AFTER it has committed to an answer
-                Both have shape [N, n_layers, d]: one vector per requested layer (--layers), so
-                jbuzz.layer_sweep can pick the best layer/position and jbuzz.buzz --layer can use it.
+One forward pass over  prompt + " " + pred + <eos>  gives hidden states at three reading spots:
+  feats_prompt      the last prompt token ("Response:"), i.e. BEFORE the model answers
+  feats_last_token  the last token of the answer itself (e.g. "Tennessee"). This is the spot the milestone used.
+  feats_end_marker  the <eos> marker right after the answer. This is the only "after" spot the Dec 11 run used.
+                Each has shape [N, n_layers, d]: one vector per requested layer (--layers), so
+                jbuzz.layer_sweep can pick the best layer/spot and jbuzz.buzz --layer can use it.
+                If the model answered with nothing, the last token is the last prompt token.
   logprob_mean / logprob_sum / logprob_min / logprob_first   over the answer tokens (excluding eos)
   logprob_eos   log-prob of stopping after the answer
 
 The buzz head is trained on these cached features (the LM stays frozen), which makes multi-seed
-runs and ablations cost seconds instead of GPU-hours. Comparing feats_prompt vs feats_answer is a
-cheap extra ablation ("does the model know before it answers?").
+runs and ablations cost seconds instead of GPU-hours. Comparing the spots is a cheap extra ablation
+("does the model know before it answers?", "is the signal weaker once the answer is over?").
 
   python -m jbuzz.features --adapter runs/answer_model \
-      --input runs/answer_model/graded/train_b.jsonl --out runs/answer_model/feats/train_b.pt
+      --input runs/answer_model/graded/train_b.jsonl --out runs/answer_model/feats_spots/train_b.pt
 """
 import argparse
 
@@ -53,7 +55,7 @@ def parse_layers(spec, n_states):
 def extract(model, tok, rows, device, prompt_style="full", layers=DEFAULT_LAYERS, batch_size=32, max_len=256):
     n_layers = model.config.num_hidden_layers
     layer_ids = parse_layers(layers, n_layers + 1)  # hidden_states has n_layers+1 entries (embeddings first)
-    fp, fa, stats = [], [], {k: [] for k in ["logprob_mean", "logprob_sum", "logprob_min", "logprob_first", "logprob_eos", "n_answer_tokens"]}
+    fp, fl, fe, stats = [], [], [], {k: [] for k in ["logprob_mean", "logprob_sum", "logprob_min", "logprob_first", "logprob_eos", "n_answer_tokens"]}
     for i in tqdm(range(0, len(rows), batch_size), desc="features"):
         chunk = rows[i : i + batch_size]
         enc = [encode_pair(tok, format_prompt(r, prompt_style), format_target(r.get("pred", "")), max_len) for r in chunk]
@@ -65,7 +67,8 @@ def extract(model, tok, rows, device, prompt_style="full", layers=DEFAULT_LAYERS
         for b, (seq, n_p) in enumerate(enc):
             end = len(seq) - 1  # index of eos
             fp.append(hs[b, n_p - 1].half().cpu())
-            fa.append(hs[b, end].half().cpu())
+            fl.append(hs[b, end - 1].half().cpu())  # last answer token (= last prompt token if the answer is empty)
+            fe.append(hs[b, end].half().cpu())      # end marker
             # token t is predicted from position t-1
             tgt = torch.tensor(seq[n_p:], device=device)
             lp = logp[b, n_p - 1 : end].gather(-1, tgt.unsqueeze(-1)).squeeze(-1)  # includes eos as last
@@ -81,7 +84,8 @@ def extract(model, tok, rows, device, prompt_style="full", layers=DEFAULT_LAYERS
     res = {
         "ids": [r["id"] for r in rows],
         "feats_prompt": torch.stack(fp).half(),
-        "feats_answer": torch.stack(fa).half(),
+        "feats_last_token": torch.stack(fl).half(),
+        "feats_end_marker": torch.stack(fe).half(),
         "correct": torch.tensor([float(r.get("correct", 0)) for r in rows]),
         "value": torch.tensor([float(r["value"]) for r in rows]),
         "layers": layer_ids,
@@ -110,7 +114,7 @@ def main():
     model.eval()
     res = extract(model, tok, rows, device, args.prompt_style, args.layers, args.batch_size)
     save_torch(res, args.out)
-    print(f"saved features {tuple(res['feats_answer'].shape)} (clues, layers {res['layers']}, dim) -> {args.out}")
+    print(f"saved features {tuple(res['feats_last_token'].shape)} (clues, layers {res['layers']}, dim) x 3 spots -> {args.out}")
 
 
 if __name__ == "__main__":

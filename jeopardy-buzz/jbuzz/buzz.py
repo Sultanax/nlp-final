@@ -25,8 +25,11 @@ Penalty handling:
 
 Input features:
   --layer      which hidden-state layer to read (an index stored by jbuzz.features, e.g. 18), or "best"
-               to use the layer chosen by jbuzz.layer_sweep (<feats_dir>/best_layer.json). Default: last stored.
-  --features   token position: answer (end of response), prompt (before answering), both, or "best".
+               to use the layer chosen by jbuzz.layer_sweep (<feats_dir>/best_layer.json), or "best_for_spot"
+               to use the best layer for the spot given by --features. Default: last stored.
+  --features   reading spot: last_token (last token of the answer), end_marker (the <eos> after it),
+               prompt (before answering), both (prompt + last_token), or "best" (chosen by the sweep).
+               "answer" is the old name for end_marker.
   --logprob_feats  also feed the answer's token log-prob statistics (mean, sum, min, first, eos, length).
                Token probability is a strong baseline on its own, so this lets the head start from it.
 
@@ -99,32 +102,40 @@ def read_best(feats_dir):
     return json.loads(path.read_text())
 
 
+SPOTS = ("prompt", "last_token", "end_marker")
+
+
+def spot_name(name):
+    """"answer" was the only "after" spot in older files and commands; it always meant the end marker."""
+    return "end_marker" if name == "answer" else name
+
+
 def select_layer(d, layer):
-    """Index into the layer axis of saved features. Accepts old single-layer files ([N, d])."""
+    """-> ({spot: features at that layer}, layer index). Accepts old files, which have no last_token spot
+    and store the end marker as feats_answer, and even older single-layer files ([N, d])."""
     stored = list(d.get("layers", [-1]))
-    xa, xp = d["feats_answer"], d["feats_prompt"]
-    if xa.dim() == 2:  # file written before per-layer storage: one (concatenated) vector per clue
+    spots = {s: d[f"feats_{s}"] for s in SPOTS if f"feats_{s}" in d}
+    if "end_marker" not in spots and "feats_answer" in d:
+        spots["end_marker"] = d["feats_answer"]
+    if spots["prompt"].dim() == 2:  # file written before per-layer storage: one (concatenated) vector per clue
         if layer is not None and layer != stored[-1] and [layer] != stored:
             raise ValueError(f"features in this file only cover layers {stored}")
-        return xp, xa, stored[-1]
+        return spots, stored[-1]
     k = len(stored) - 1 if layer is None else stored.index(layer) if layer in stored else None
     if k is None:
         raise ValueError(f"layer {layer} not in saved features (have {stored}); re-run jbuzz.features --layers ...")
-    return xp[:, k], xa[:, k], stored[k]
+    return {s: x[:, k] for s, x in spots.items()}, stored[k]
 
 
 def load_feats(path, which, layer=None, logprob_feats=False, raw=None):
     """-> dict(ids, x, c, v, layer). `raw` lets callers pass an already loaded torch file."""
     d = raw if raw is not None else torch.load(path)
-    xp, xa, used = select_layer(d, layer)
-    if which == "answer":
-        x = xa
-    elif which == "prompt":
-        x = xp
-    elif which == "both":
-        x = torch.cat([xp, xa], dim=-1)
-    else:
-        raise ValueError(which)
+    spots, used = select_layer(d, layer)
+    need = ("prompt", "last_token") if which == "both" else (spot_name(which),)
+    missing = [s for s in need if s not in spots]
+    if missing:
+        raise ValueError(f"this feature file has no {missing} spot (it has {sorted(spots)}); re-run jbuzz.features")
+    x = torch.cat([spots[s] for s in need], dim=-1)
     x = x.float()
     if logprob_feats:
         x = torch.cat([x, torch.stack([d[k].float() for k in LOGPROB_KEYS], dim=-1)], dim=-1)
@@ -196,10 +207,12 @@ def train_head(train, dev, args, seed, train_lam, device):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--feats_dir", required=True, help="dir with train_b.pt, dev.pt, test.pt from jbuzz.features")
-    ap.add_argument("--features", default="answer", choices=["answer", "prompt", "both", "best"],
-                    help="token position; 'best' = the one chosen by jbuzz.layer_sweep")
+    ap.add_argument("--features", default="last_token",
+                    choices=["last_token", "end_marker", "answer", "prompt", "both", "best"],
+                    help="reading spot; 'best' = the one chosen by jbuzz.layer_sweep; 'answer' = end_marker")
     ap.add_argument("--layer", default=None,
-                    help="hidden-state layer index stored by jbuzz.features (e.g. 18), or 'best'. Default: last stored")
+                    help="hidden-state layer index stored by jbuzz.features (e.g. 18), 'best', or "
+                         "'best_for_spot' (best layer for the --features spot). Default: last stored")
     ap.add_argument("--logprob_feats", action="store_true",
                     help="append token log-prob statistics of the answer to the head's input")
     ap.add_argument("--loss", default="expected_score",
@@ -223,11 +236,12 @@ def main():
 
     device = get_device()
     fd = Path(args.feats_dir)
-    best = read_best(fd) if "best" in (args.features, args.layer) else {}
-    if args.features == "best":
-        args.features = best["position"]
+    best = read_best(fd) if args.features == "best" or args.layer in ("best", "best_for_spot") else {}
+    args.features = spot_name(best["position"] if args.features == "best" else args.features)
     if args.layer == "best":
         args.layer = int(best["layer"])
+    elif args.layer == "best_for_spot":
+        args.layer = int(best["best_by_spot"][args.features]["layer"])
     elif args.layer is not None:
         args.layer = int(args.layer)
     train, dev, test = (load_feats(fd / f"{s}.pt", args.features, args.layer, args.logprob_feats)
