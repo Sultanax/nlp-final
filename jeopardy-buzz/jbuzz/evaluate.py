@@ -6,11 +6,13 @@ Writes:
   main_table.md / .csv        lam=1: Coryat ($/clue), coverage, precision, AUROC, ECE, AURC (mean ± std over seeds)
   penalty_table.md            Coryat at every penalty lam (does the method adapt when mistakes cost more?)
   breakdown_<field>.md        Coryat / coverage / precision by category_type, value and era (lam=1)
-  risk_coverage.png           accuracy-vs-coverage and Coryat-vs-coverage curves for methods with confidences
+  risk_coverage.png / .pdf    accuracy-vs-coverage and Coryat-vs-coverage curves for the few main methods
+                              (averaged over seeds); risk_coverage_all.png has every method
   confident_wrong_<m>.csv     the highest-confidence wrong answers of method m, for labeling
                               near-miss vs made-up (add a column and label by hand)
   bootstrap.md / .csv         paired bootstrap over test clues (lam=1): 95% CI of each method's Coryat and of
                               its difference from a reference method, plus extra head-to-head pairs
+  bootstrap_by_penalty.md / .csv   the head-to-head pairs at every penalty lam, not only main_lam
 """
 import argparse
 import csv
@@ -28,10 +30,19 @@ from .metrics import risk_coverage, summarize
 FNAME_RE = re.compile(r"^(?P<method>.+?)(__seed(?P<seed>\d+))?\.jsonl$")
 METRICS = ["coryat", "coverage", "precision", "auroc", "ece", "aurc"]
 # Display order: reference points first, then baselines, then trained heads.
-ORDER = ["oracle", "never_buzz", "always_buzz", "logprob_sum", "logprob_mean", "logprob_first", "verbalized", "rtuning"]
-BASELINES = ["logprob_sum", "logprob_mean", "logprob_first", "verbalized", "rtuning", "always_buzz"]
+ORDER = ["oracle", "never_buzz", "always_buzz", "logprob_sum", "logprob_mean", "logprob_first", "verbalized_self", "verbalized_base",
+         "verbalized", "rtuning"]
+BASELINES = ["logprob_sum", "logprob_mean", "logprob_first", "verbalized_self", "verbalized_base", "verbalized", "rtuning",
+             "always_buzz"]
 DEFAULT_PAIRS = ["buzz_es:abl_bce", "buzz_es:abl_es_noweight", "buzz_es_lp:buzz_es", "abl_bce_lp:abl_bce",
-                 "buzz_es:abl_es_prompt_only"]
+                 "buzz_es:abl_es_prompt_only", "abl_wbce:abl_bce", "buzz_es_lp:abl_bce_lp", "abl_bce:logprob_sum",
+                 "abl_bce_lp:logprob_sum", "spot_last_token:spot_end_marker", "verbalized_self:verbalized"]
+# Main figure: (method, label, color, line style). Few enough lines to tell apart, also in black and white.
+KEY_CURVES = [("abl_bce_lp", "Buzz head (BCE) + token probs", "#257de0", "-"),
+              ("logprob_sum", "Sequence probability", "#f47230", "--"),
+              ("abl_bce", "Buzz head (BCE), hidden states", "#00b894", "-"),
+              ("buzz_es", "Buzz head (expected score), hidden states", "#f2a600", "-."),
+              ("verbalized_self", "Verbalized confidence", "#ee7fac", ":")]
 
 
 def load_preds(preds_dir):
@@ -88,6 +99,55 @@ def paired_bootstrap(preds, methods, lam, ref, pairs, n_boot=2000, seed=0):
             pair_rows.append({"a": a, "b": b, "diff": float(mat[a].mean() - mat[b].mean()), "diff_ci": ci(diff),
                               "p_le0": float(np.mean(diff <= 0))})
     return rows, pair_rows, len(ids)
+
+
+def mean_curve(preds_m, lam):
+    """risk_coverage averaged over seeds (every seed covers the same clues, so the coverage grids match)."""
+    curves = []
+    for by_lam in preds_m.values():
+        if lam in by_lam and by_lam[lam][0]["conf"] is not None:
+            _, c, v, conf = arrays(by_lam[lam])
+            curves.append(risk_coverage(conf, c, v, lam))
+    return {k: np.mean([rc[k] for rc in curves], axis=0) for k in ("coverage", "accuracy", "coryat")} if curves else None
+
+
+def plot_key_curves(plt, preds, lam, base_acc, out, min_cov=0.05):
+    """The figure for the paper. Curves start at min_cov: below that they rest on a handful of clues."""
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.4))
+    keys = [(m if m in preds else "verbalized" if m == "verbalized_self" else m, *rest) for m, *rest in KEY_CURVES]
+    for m, label, color, style in keys:
+        rc = mean_curve(preds[m], lam) if m in preds else None
+        if rc is None:
+            continue
+        if m == "verbalized":
+            label += " (instruct model)"
+        keep = rc["coverage"] >= min_cov
+        axes[0].plot(rc["coverage"][keep], rc["accuracy"][keep], label=label, color=color, ls=style, lw=2)
+        axes[1].plot(rc["coverage"], rc["coryat"], label=label, color=color, ls=style, lw=2)
+    axes[0].axhline(base_acc, color="#898781", lw=1, label="Always buzz (left panel)")
+    axes[1].axhline(0, color="#898781", lw=1)
+    axes[0].set(xlabel="coverage (fraction of clues buzzed)", ylabel="accuracy on buzzed clues", xlim=(0, 1))
+    axes[1].set(xlabel="coverage (fraction of clues buzzed)", ylabel="Coryat ($ per clue)", xlim=(0, 1))
+    for ax in axes:
+        ax.grid(color="#e1e0d9", lw=0.6)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
+    fig.savefig(out / "risk_coverage.png", dpi=200)
+    fig.savefig(out / "risk_coverage.pdf")
+    plt.close(fig)
+
+
+def bootstrap_by_penalty(preds, methods, lams, ref, pairs, n_boot):
+    """The head-to-head pairs at every penalty. -> list of dict(a, b, lam, diff, diff_ci)"""
+    rows = []
+    for lam in lams:
+        have = [m for m in methods if any(lam in by_lam for by_lam in preds[m].values())]
+        _, prows, _ = paired_bootstrap(preds, have, lam, ref, pairs, n_boot)
+        rows += [{**r, "lam": lam} for r in prows]
+    return rows
 
 
 def method_order(methods):
@@ -221,19 +281,22 @@ def main():
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
+        plot_key_curves(plt, preds, args.main_lam, acc, out)
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
-        for m in conf_methods:
+        cmap = plt.get_cmap("tab20")
+        for k, m in enumerate(conf_methods):
+            sty = {"color": cmap(k % 20), "ls": "-" if k < 20 else "--"}
             buzz, c, v, conf = arrays(preds[m][sorted(preds[m])[0]][args.main_lam])
             rc = risk_coverage(conf, c, v, args.main_lam)
-            axes[0].plot(rc["coverage"], rc["accuracy"], label=m)
-            axes[1].plot(rc["coverage"], rc["coryat"], label=m)
+            axes[0].plot(rc["coverage"], rc["accuracy"], label=m, **sty)
+            axes[1].plot(rc["coverage"], rc["coryat"], label=m, **sty)
         axes[0].set(xlabel="coverage (fraction of clues buzzed)", ylabel="accuracy on buzzed clues",
                     title="Accuracy vs coverage")
         axes[1].axhline(0, color="gray", lw=0.8)
         axes[1].set(xlabel="coverage", ylabel="Coryat $/clue", title=f"Score vs coverage (lam={args.main_lam})")
         axes[0].legend(fontsize=7)
         fig.tight_layout()
-        fig.savefig(out / "risk_coverage.png", dpi=150)
+        fig.savefig(out / "risk_coverage_all.png", dpi=150)
     except ImportError:
         print("matplotlib not installed; skipping plot")
 
@@ -283,6 +346,31 @@ def main():
                 w.writerow([r["method"], r["coryat"], *r["ci"], ref, r.get("diff"), *(r.get("diff_ci") or (None, None)),
                             r.get("p_le0")])
         print(text)
+
+        # ---- the same head-to-head pairs at every penalty
+        pen = bootstrap_by_penalty(preds, have, lams, ref, args.bootstrap_pairs, args.n_boot)
+        cell = {(r["a"], r["b"], r["lam"]): r for r in pen}
+        ptab = []
+        for a, b in dict.fromkeys((r["a"], r["b"]) for r in pen):
+            cells = []
+            for l in lams:
+                r = cell.get((a, b, l))
+                if r is None:
+                    cells.append("–")
+                    continue
+                lo, hi = r["diff_ci"]
+                txt = f"{r['diff']:+.1f} [{lo:+.1f}, {hi:+.1f}]"
+                cells.append(f"**{txt}**" if lo > 0 or hi < 0 else txt)
+            ptab.append([f"{a} − {b}"] + cells)
+        (out / "bootstrap_by_penalty.md").write_text(
+            f"Difference in Coryat ($/clue) with a 95% paired bootstrap interval over {n_ids} test clues, at every penalty "
+            "lam. Bold: the interval excludes 0, so the difference is unlikely to be luck. Not corrected for making "
+            "many comparisons.\n\n" + md_table(["a − b"] + [f"lam={l:g}" for l in lams], ptab))
+        with open(out / "bootstrap_by_penalty.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["a", "b", "lam", "diff", "ci_lo", "ci_hi"])
+            for r in pen:
+                w.writerow([r["a"], r["b"], r["lam"], r["diff"], *r["diff_ci"]])
     print(f"wrote tables and plots to {out}")
 
 

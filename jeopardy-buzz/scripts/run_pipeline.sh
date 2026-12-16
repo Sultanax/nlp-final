@@ -46,6 +46,10 @@ else
 fi
 DATA=$WORK/data
 AM=$WORK/answer_model
+# Features with all three reading spots. A new folder name, so features saved by older code (end marker only) are
+# never reused by mistake.
+FEATS=$AM/feats_spots
+FEATS_NOMETA=$AM/feats_spots_nometa
 PREDS=$RESULTS/preds
 mkdir -p "$PREDS"
 echo "RAW=$RAW MODEL=$MODEL WORK=$WORK RESULTS=$RESULTS DATA_ARGS='$DATA_ARGS' LAYERS=$LAYERS"
@@ -65,40 +69,52 @@ for split in dev test train_b; do   # small splits first so problems show up ear
     --input $DATA/$split.jsonl --out $AM/graded/$split.jsonl $GEN_ARGS
 done
 
-echo "== 4. features at every swept layer (end of prompt and end of answer) + token log-probs"
+echo "== 4. features at every swept layer (before answering, last answer token, end marker) + token log-probs"
 for split in dev test train_b; do
-  [[ -f $AM/feats/$split.pt ]] || python -m jbuzz.features --model "$MODEL" --adapter $AM \
-    --input $AM/graded/$split.jsonl --out $AM/feats/$split.pt --layers "$LAYERS"
+  [[ -f $FEATS/$split.pt ]] || python -m jbuzz.features --model "$MODEL" --adapter $AM \
+    --input $AM/graded/$split.jsonl --out $FEATS/$split.pt --layers "$LAYERS"
 done
 
-echo "== 5. layer / position sweep (BCE probe, dev AUROC) -> best_layer.json"
-[[ -f $AM/feats/best_layer.json ]] || python -m jbuzz.layer_sweep --feats_dir $AM/feats --out $RESULTS
-BEST_LAYER=$(python -c "import json; print(json.load(open('$AM/feats/best_layer.json'))['layer'])")
+echo "== 5. layer / reading-spot sweep (BCE probe, mean dev AUROC over 3 random starts) -> best_layer.json"
+[[ -f $FEATS/best_layer.json ]] || python -m jbuzz.layer_sweep --feats_dir $FEATS --out $RESULTS --seeds $SEEDS
+BEST_LAYER=$(python -c "import json; print(json.load(open('$FEATS/best_layer.json'))['layer'])")
 echo "best layer: $BEST_LAYER"
 
 echo "== 6. clue-only features at the best layer (ablation iii)"
 for split in train_b dev test; do
-  [[ -f $AM/feats_nometa/$split.pt ]] || python -m jbuzz.features --model "$MODEL" --adapter $AM \
-    --input $AM/graded/$split.jsonl --out $AM/feats_nometa/$split.pt --prompt_style no_meta --layers "$BEST_LAYER"
+  [[ -f $FEATS_NOMETA/$split.pt ]] || python -m jbuzz.features --model "$MODEL" --adapter $AM \
+    --input $AM/graded/$split.jsonl --out $FEATS_NOMETA/$split.pt --prompt_style no_meta --layers "$BEST_LAYER"
 done
-cp $AM/feats/best_layer.json $AM/feats_nometa/best_layer.json
+cp $FEATS/best_layer.json $FEATS_NOMETA/best_layer.json
 
 echo "== 7. untrained baselines"
-python -m jbuzz.baselines simple --feats_dir $AM/feats --preds_dir $PREDS
+python -m jbuzz.baselines simple --feats_dir $FEATS --preds_dir $PREDS
+# Our own answer model rates itself (main version) ...
+[[ -f $PREDS/verbalized_self.jsonl ]] || python -m jbuzz.verbalized --model "$MODEL" --adapter $AM --plain_prompt \
+  --name verbalized_self --dev $AM/graded/dev.jsonl --test $AM/graded/test.jsonl --preds_dir $PREDS
+# ... the same Qwen before our fine-tuning rates them (backup: the fine-tuned one may reply with an answer, not a number;
+# check results/verbalized_stats/verbalized_self.json) ...
+[[ -f $PREDS/verbalized_base.jsonl ]] || python -m jbuzz.verbalized --model "$MODEL" --plain_prompt \
+  --name verbalized_base --dev $AM/graded/dev.jsonl --test $AM/graded/test.jsonl --preds_dir $PREDS
+# ... and the instruct model rates our answers (milestone version, kept for comparison).
 [[ -f $PREDS/verbalized.jsonl ]] || python -m jbuzz.verbalized --model "$INSTRUCT_MODEL" \
   --dev $AM/graded/dev.jsonl --test $AM/graded/test.jsonl --preds_dir $PREDS
 
-echo "== 8. buzz heads: our method + ablations (best layer / position from step 5)"
+echo "== 8. buzz heads: our method + ablations (best layer / reading spot from step 5)"
 B="python -m jbuzz.buzz --layer best --preds_dir $PREDS --seeds $SEEDS"
-$B --feats_dir $AM/feats --features best --loss expected_score            --name buzz_es
-$B --feats_dir $AM/feats --features best --loss bce                       --name abl_bce
-$B --feats_dir $AM/feats --features best --loss weighted_bce              --name abl_wbce
-$B --feats_dir $AM/feats --features best --loss expected_score_unweighted --name abl_es_noweight
-$B --feats_dir $AM/feats_nometa --features best --loss expected_score --no_value --name abl_es_nometa
-$B --feats_dir $AM/feats --features prompt --loss expected_score           --name abl_es_prompt_only
-$B --feats_dir $AM/feats --features best --loss expected_score --logprob_feats --name buzz_es_lp
-$B --feats_dir $AM/feats --features best --loss bce --logprob_feats            --name abl_bce_lp
-$B --feats_dir $AM/feats --features best --loss expected_score --condition_on_penalty --name buzz_es_lamcond
+$B --feats_dir $FEATS --features best --loss expected_score            --name buzz_es
+$B --feats_dir $FEATS --features best --loss bce                       --name abl_bce
+$B --feats_dir $FEATS --features best --loss weighted_bce              --name abl_wbce
+$B --feats_dir $FEATS --features best --loss expected_score_unweighted --name abl_es_noweight
+$B --feats_dir $FEATS_NOMETA --features best --loss expected_score --no_value --name abl_es_nometa
+$B --feats_dir $FEATS --features prompt --loss expected_score           --name abl_es_prompt_only
+$B --feats_dir $FEATS --features best --loss expected_score --logprob_feats --name buzz_es_lp
+$B --feats_dir $FEATS --features best --loss bce --logprob_feats            --name abl_bce_lp
+$B --feats_dir $FEATS --features best --loss expected_score --condition_on_penalty --name buzz_es_lamcond
+# Reading-spot comparison on test: the same BCE head at each "after" spot, each at that spot's own best layer.
+BS="python -m jbuzz.buzz --layer best_for_spot --preds_dir $PREDS --seeds $SEEDS --feats_dir $FEATS --loss bce"
+$BS --features last_token --name spot_last_token
+$BS --features end_marker --name spot_end_marker
 
 if [[ "${SKIP_RTUNING:-0}" != "1" ]]; then
   echo "== 9. R-Tuning baseline (continue the answer model on Train-B relabeled with PASS)"
@@ -116,4 +132,7 @@ fi
 
 echo "== 10. evaluate (tables, penalty sweep, breakdowns, bootstrap, plots)"
 python -m jbuzz.evaluate --preds_dir $PREDS --test $AM/graded/test.jsonl --out $RESULTS
+for b in abl_bce abl_bce_lp; do   # where does sequence probability disagree with the buzz head?
+  python -m jbuzz.disagreement --preds_dir $PREDS --test $AM/graded/test.jsonl --out $RESULTS --a logprob_sum --b $b
+done
 echo "done: see $RESULTS/"
