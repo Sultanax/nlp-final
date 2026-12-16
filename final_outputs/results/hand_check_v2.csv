@@ -1,0 +1,201 @@
+id,category,clue,gold,pred,human_correct,auto_correct,match
+3164-47566,ALL ABOUT CALCULUS,"With Cambridge closed because of the plague, he developed calculus at his mother's farm in Woolsthorpe",Sir Isaac Newton,Isaac Newton,1,1,partial
+4608-67693,AROUND THE CELL,"6 elements make up 99% of a cell's weight: carbon, nitrogen, phosphorus, sulfur & these familiar 2",hydrogen & oxygen,oxygen & hydrogen,1,1,partial
+3025-95703,THE UNITED NATIONS,The U.N.'s NYC headquarters lies on 18 acres along this river from 42nd to 48th Streets,East River,the Hudson River,0,0,none_close
+3025-95718,WORDS OF THE '60s,In '60s slang a wahine was a young woman who participated in this sport,Surfing,surfing,1,1,exact
+5589-33321,COUNTRY RHYME TIME,A Baghdad paper bag,an Iraq sack,a Baghdad sack,0,0,none_close
+3889-88024,STIFLE YOURSELF EDICT,In 1616 books based on this Pole's heliocentric theory were censored by church edict,Nicolaus Copernicus,Copernicus,1,0,none_close
+4171-44956,DIRECT TV,"Peter Bonerz directed several episodes of this sitcom, on which he also played Jerry the dentist",The Bob Newhart Show,The Fresh Prince of Bel-Air,0,0,none_far
+5693-49477,WOMEN IN GOVERNMENT,1 of the 2 female senators from California,Barbara Boxer (or Dianne Feinstein),Barbara Boxer & Dianne Feinstein,1,1,fuzzy
+5314-79036,RHYME TIME,A handbag for an R.N.,a nurse purse,a nurse's purse,1,1,fuzzy
+3298-57266,HISTORIC NAMES,"In 1835 this inventive Frenchman reportedly exclaimed, ""I have seized the light!""",Louis Daguerre,(Louis) Daguerre,1,0,none_close
+5498-104628,"GO AHEAD, MAKE MY ""DAY""","In 1913 a flood in this ""Birthplace of Aviation"" city caused about $100 mil. in damage, & that's $100 mil. in 1913 bucks","Dayton, Ohio",Kitty Hawk,0,0,none_far
+6161-16469,ON SUCH A WINTER'S DAY,"In his Feb. 18, 1861 inaugural address, he spoke of ""the absence of wrong on our part""",Jefferson Davis,Abraham Lincoln,0,0,none_far
+3667-96883,FRENCH LEADERS,"He married a Polish princess, lost Canada to the English & made a Pompadour center of his life",Louis XV,Louis XIV,0,1,fuzzy
+4644-7468,THE UPPER CRUST,"Athina Roussel, granddaughter of this Greek tycoon, inherited billions when she turned 18 in 2003",Onassis,Aristotle Onassis,1,1,partial
+4705-39627,ROAD RULES,"Campaigns called ""Click it or Ticket"" raised awareness about wearing these",seat belts,seatbelts,1,1,fuzzy
+66-108709,WORLD HISTORY,"Including, in 19th century, one quarter of world's land & people, the sun never set on it",the British Empire,the British Empire,1,1,exact
+6127-22148,1990s TV,On a sitcom he played cable TV host Tim Taylor,Tim Allen,Tim Conway,0,0,none_close
+4519-64032,HISTORICAL PAINTINGS,Around 1814 Pierre-Henri de Valenciennes painted this catastrophic 79 A.D. event,the eruption of Vesuvius,the eruption of Mount Vesuvius,1,1,partial
+5693-49493,KINGS OF LEON,"Like the daughter of a future Spanish king, the daughter of Leon's Ferdinand III was married to a king of this nation",England,Portugal,0,0,none_far
+5740-110861,LET'S GO TO A THEME PARK,You can dine with Shamu at the watery parks named this,SeaWorld,Sea World,1,1,fuzzy
+4644-7487,"""DEEP"" DISH","Oprah's first selection for her book club, in 1996, was this book by Jacquelyn Mitchard about a kidnapping",The Deep End of the Ocean,Deep Throat,0,0,none_close
+4658-43798,SOUNDS ALL AROUND,It can be a continuous low humming sound or a male bee,drone,Buzz,0,0,none_far
+5686-4795,PLANT LIFE,The spiny shrub ocotillo takes these as its habitat & is common in the Sonoran & Chihuahuan ones,a desert,deserts,1,1,fuzzy
+3745-70318,"GOD SAVE THE ""QUEEN""","In some traditions, the Ark of the Covenant was taken to Ethiopia by Menelik, the son of Solomon & this woman",the Queen of Sheba,Sheba,0,1,partial
+2994-70229,BACK TO SCHOOL,"Expelled from Harvard in 1913, he went back only to be thrown out on his geodesic dome again in 1915",R. Buckminster Fuller,Buckminster Fuller,1,1,fuzzy
+5475-82834,NAME THAT ACTOR,"""I'm the ghost with the most, babe""",Michael Keaton,Michael Caine,0,0,none_close
+3172-45239,"THE ""FIFTH""",Jupiter,Fifth planet from the sun,the fifth planet,1,0,none_close
+5577-32926,BEFORE & AFTER,Bobby McFerrin song to a McDonald's kids' offering,"""Don't Worry, Be Happy Meal""","""Don't Worry, Be Happy"" Happy Meal",1,1,partial
+5077-49189,PHYSICAL SCIENCE,"Speed can be expressed with a number; this vector, combining speed & direction, often needs an arrow",velocity,velocity,1,1,exact
+6143-44014,THE EARLY 20th CENTURY,The 1913 Owen-Glass Act established this central banking system forcing all national banks to join,the Federal Reserve,the Federal Reserve System,1,1,partial
+5577-32882,TEAMS' RETIRED JERSEYS,"Julius Erving, Charles Barkley",the 76ers,the Philadelphia 76ers,1,1,partial
+5051-16269,PRONOUNS,The pronoun that is formed by the first 3 letters of the island where you'll find Haiti,his (from Hispaniola),the I,0,0,none_close
+2811-108581,NATURE,This Rocky Mountain flower is the state flower of Colorado,Columbine,the Rocky Mountain columbine,1,1,partial
+2762-37149,SCIENCE,In 1865 this chemist saved the French silkworm industry by eradicating pebrine disease,Pasteur,Louis Pasteur,1,1,partial
+3889-88001,STOP!,On a typewriter the width of these 2 areas & the range of the printing are determined by stops,Margins,the left & right margins,1,1,partial
+3298-57260,HISTORIC NAMES,He was a pagan; it was his son Leif who brought Christianity to Greenland,Eric the Red,Erik the Red,1,1,fuzzy
+6265-85293,BODIES OF WATER,"At its northern end, this ""colorful"" sea branches into the Gulf of Suez on the west & the Gulf of Aqaba on the east",the Red,Red Sea,1,1,partial
+3112-2198,BACKWARDS,"Called ""Bojangles"", he was renowned for tap dancing on stairs & running backwards at high speed",(Bill) Robinson,"Bill ""Bojangles"" Robinson",1,1,partial
+5778-81550,A HILL OF BEANS,This bean is so-named for its widespread use in a certain U.S. military branch,Navy beans,the M-1 bean,0,0,none_close
+1250-37710,MYTHOLOGY,"Greek goddess of marriage, she was fiercely jealous of her husband's frequent infidelities",Hera,Aphrodite,0,0,none_far
+3226-113466,FISH,"You'd expect to hear this fish say ""Polly wants a cracker!""",Parrotfish,a pufferfish,0,0,none_close
+3345-106428,HIGH SCHOOLS,"You can join junior ROTC at Kemper, the oldest school of this type west of the Mississippi",Military school,Military,1,0,none_close
+5778-81555,"THE ""H"" IT IS","Aw, shucks, it can be a bit of chaff in grass cut for fodder, or an unsophisticated rural person",a hayseed,hay,0,0,none_close
+5778-81525,WHAT DO YOU STAND FOR?,"The ""V"" in Pantene Pro-V, a line of hair care products, stands for this",vitamin,Vitality,0,0,none_close
+5201-55279,SCIENCE CLASS,The centaur/archer of this constellation is said to be Chiron,Sagittarius,Centaurus,0,0,none_close
+5740-110856,HISTORY & HERSTORY,"Scholars have referred to the years 1585 to 1592 as ""the Lost Years"" of this English playwright",Shakespeare,William Shakespeare,1,1,partial
+6265-85337,WHAT A 19th CENTURY CHARACTER,"Playful Nora Helmer & her banker husband Torvald live in this author's ""Doll's House""",Ibsen,Henrik Ibsen,1,1,partial
+5161-95911,CHEM CLASS,"These can be almost instant, like an explosion, or very slow, like the corrosion of copper",a reaction,reactions,1,1,fuzzy
+5855-29584,ONE B & 2 D's,"""Always"" this woman who attends the female geting married",the bridesmaid,a bridesmaid,1,1,exact
+6265-85329,BOTTLES OF WATER,Calistoga Water calls itself the original mineral water of this California valley better known for wine,Napa,Napa Valley,1,1,partial
+2832-14928,"""BEA""S","Interesting things are often found off this ""path""",The Beaten Path,a beech,0,0,none_close
+5051-16253,COLLEGE SPORTS,This volatile Indiana basketball coach was fired in September 2000; in 2001 he returned to coaching with Texas Tech,Bobby Knight,Bob Knight,1,1,fuzzy
+6265-85292,TRANSPOSITION WORDS,These dried grapes were grown as early as 2000 B.C. in Egypt,raisins,raisins,1,1,exact
+5201-55286,SPORTS 2006,"The New York major league soccer team is now called these, after being bought by an energy drink",the Red Bulls,the New York Red Bulls,1,1,partial
+4705-39668,WHAT TO WEAR?,"These dockers, also the service dress color officially adopted by the army in 1902",khakis,khaki,1,1,fuzzy
+4644-7467,CHEESE,"Christopher Lee, later of ""Lord of the Rings"", sucked blood in 1968's he ""Has Risen from the Grave""",Dracula,The Mummy,0,0,none_far
+1250-37659,POLITICAL TERMS & SLOGANS,"One of the symbols used in his campaign was ""AuH2O""",Barry Goldwater,Arnold Schwarzenegger,0,0,none_close
+5260-41904,MEDICATIONS,"Prozac is an SSRI; the second ""S"" stands for this chemical thought to be effective in treating depression",seratonin,serotonin,1,1,fuzzy
+6265-85340,"IT ENDS WITH ""U""","Malcolm Guthrie wrote a 4-volume reference, now the standard, on this group of African languages",Bantu,the Bantu languages,1,1,partial
+5018-38985,"""TOP"" DRAWER","A major government building of this state capital is modeled after the Capitol in Washington, D.C.",Topeka,Tallahassee,0,0,none_far
+3139-11910,"""ICK""Y WORDS",Many of these human-powered 2-wheeled carts once widely used in Asia were built in the U.S.,rickshaws,a rickshaw,1,1,fuzzy
+6282-23655,THE ATTORNEY GENERAL INFORMATION,"She... that's all you need, really; of roughly 4 score to hold the post, she's the only she",(Janet) Reno,Ruth Bader Ginsburg,0,0,none_far
+4973-58013,WHERE'S MY CAR?,"In a 1965 expose, this man declared the Corvair ""Unsafe at Any Speed""",Nader,Ralph Nader,1,1,partial
+5161-95921,LANDMARKS,"Legend says if you're looking for someone, wait under Nelson's statue in this London square",Trafalgar,Trafalgar Square,1,1,partial
+5201-55276,AN OPERATIC CATEGORY,This Valkyrie was Wotan's favorite daughter,Brunhilde,Brünnhilde,1,1,fuzzy
+4519-64062,FIELDS OF SCIENCE,"General term for the type of field that physicists deal with, or that acts like an invisible wall on ""Star Trek""",force field,the quantum field,0,0,none_close
+4243-71164,ICH BIN EIN BERLINER,Carl Philipp Emanuel of this family was employed in Berlin as a court musician,Bach,the Bach family,1,1,partial
+6265-85287,BODIES OF WATER,This 315-mile-long river passes through Troy & Albany before hitting the bright lights of New York City,the Hudson,Hudson River,1,1,partial
+5686-4798,"""V"" IS FOR",...this everyday form of Latin spoken by the Romans; sounds crude but it wasn't,Vulgar,Vulgar Latin,1,1,partial
+4335-793,MY PLACE?,"The introduction to ""The Song of Hiawatha"" mentions ""the curling smoke of"" these dwellings",wigwams,wigwams,1,1,exact
+5589-33339,COUNTRY RHYME TIME,A citrus fruit from Sanaa,a Yemen lemon,a Yemen lime,0,0,none_close
+5778-81548,PEN & TELL HER,"With Heloise he had a secret marriage & a love child, Astrolabe; he later wrote her from an abbey",Abelard,(Pierre) D'Alembert,0,0,none_close
+6161-16433,"5 IN A ""ROW""","When you're wrong & you admit it, you ""eat"" this bird; now wipe your mouth!",crow,a sparrow,0,0,none_close
+306-67311,19TH CENTURY NOVELS,Captain Nemo “dies” in both these Jules Verne novels,Twenty Thousand Leagues Under the Sea & The Mysterious Island,Twenty Thousand Leagues Under the Sea & Around the World in Eighty Days,0,0,none_close
+5778-81522,MUSIC'S MISSING PERSONS,"Dexys Midnight Runners: ""Come On ____""",Eileen,The People,0,0,none_close
+5474-70889,WE'RE IN BUSINESS,Here's some energy info: this company serves almost 9 million residents of NYC & Westchester County,Con Ed,Con Edison,1,0,none_close
+5503-73882,ART FOR ART'S SAKE,Chef Alain Roby set a Guinness record in 2006 by sculpting a 20-foot 8-inch skyscraper from this sweet,chocolate,chocolate,1,1,exact
+3268-47431,PRESIDENTIAL ANAGRAMS,Henry Jolt,John Tyler,Johnson,0,0,none_far
+3203-89135,ROYALTY,This duchess of Aquitaine may have been the most powerful woman in 12th century Europe,Eleanor,Eleanor of Aquitaine,1,1,partial
+5545-49702,GREAT BRITS,"Mary's little sister, she succeeded William on the British throne in 1702",Queen Anne,Anne,1,1,partial
+505-111401,BRITISH ROYALTY,"Empress of India who reportedly lamented, ""We are rather short for a queen""",Victoria,Queen Victoria,1,1,partial
+5310-75549,THOMAS JEFFERSON,"In October 1823 he wrote this man, his predecessor as president, to implore him to renew their friendship",John Adams,John Quincy Adams,0,1,partial
+4958-56398,"FOR THE ""MAIN"" COURSE","As a noun, it means a river having tributaries; as an adjective, it's belonging to a widely accepted group",a mainstream,main,0,0,none_close
+5990-63097,FATHERLY NICKNAMES,"This ""father of the cylinder lock"" located his company in Stamford, Connecticut, not New Haven",Yale,Eli Whitney,0,0,none_far
+5475-82781,3-LETTER ABBREV.,"""Show your card & save"" when you belong to this organization that provides maps & roadside service",AAA,AAA,1,1,exact
+6161-16448,PASS THE VEGGIES,"Please pass the small, round pearl type of these around; the cream sauce is delicious!",onions,peas,0,0,none_far
+5314-79004,FAMILY MATTERS,"Robert Kennedy was this relation to Jackie Kennedy, especially when he was attorney general",brother-in-law,brother,0,0,none_close
+3164-47563,TIME,It's the total number of seconds in a hour,"3,600",3600,1,1,fuzzy
+6282-23649,THE NUMBER AFTER 1: LITERARY EDITION,"Dominick Dunne wrote about a pair of women in a navy ensign's life in ""The Two Mrs."" these",Grenvilles,Smiths,0,0,none_far
+3112-2167,"""LIGHT""s","A joking question asked about many groups is ""How many does it take to"" do this",screw in a light bulb,make a light bulb,0,0,none_close
+3790-43752,THE EMMYS,"David Hyde Pierce has been nominated for an Emmy 7 times for playing this ""Frasier"" role, winning 3 times",Niles Crane,Frasier Crane,0,0,none_close
+5589-33286,SANTA'S COMING,Let 2009 be a no-frizz year with a T3 negative ion one of these appliances,a hairdryer,a hair dryer,1,1,fuzzy
+621-59387,THE HUSBAND MARRIED,"Ballerina Olga Koklova, & then Jacquiline Roque, but not Francoise Gilot, Paloma's mother",Pablo Picasso,Serge Diaghilev,0,0,none_far
+4092-77520,"""JU""NE",This derby day mint drink is best served in a silver cup,a mint julep,a julep,1,0,none_close
+3139-11904,"""ICK""Y WORDS","Beginning in the early 1970s, we were urged to do this to our Bic lighters",flick,"""lick 'em""",0,0,none_close
+306-67296,SPORTS BIRDS,"Since Pittsburgh's baseball team is the Pirates, their mascot dresses up as this",parrot,a pirate,0,0,none_close
+3154-19493,THE GLOBE,"The water pressure at the bottom of this trench, the globe's deepest, is over 18,000 PSI",Marianas Trench,the Mariana Trench,1,1,fuzzy
+5475-82814,THE HOMOPHONICS GAME,A howitzer that fires a list of all the saints acknowledged by the Church,a canon cannon,a canon,0,0,none_close
+6127-22155,A CAPITAL IDEA?,Hostages who under stress grow emotionally attached to their captors are exhibiting this syndrome,Stockholm syndrome,Stockholm Syndrome,1,1,exact
+5184-105622,PLACES IN SONG,"In ""South Pacific"" this mysterious & exotic island ""may call you, any night, any day""",Bali Ha'i,Nellie,0,0,none_far
+3226-113489,TRIPLE A,"A fleet of warships, perhaps a ""Spanish"" one",Armada,a fleet of Armada,1,1,partial
+4243-71146,WHICH CAME FIRST?,"""Laverne & Shirley"", ""Mork & Mindy"", ""Happy Days""",Happy Days,Happy Days,1,1,exact
+3298-57263,LITERARY HODGEPODGE,Sir Thomas Mallory completed this work in the ninth year of the reign of King Edward IV,Le Morte d' Arthur,Le Morte d'Arthur,1,1,fuzzy
+3112-2149,"""LIGHT""s","Famous ones include Ray ""Boom Boom"" Mancini & Roberto ""Hands of Stone"" Duran",lightweights,Lightnin',0,0,none_close
+5778-81551,FRENCH HISTORY,"A wartime adviser to de Gaulle, he was at the ""center"" of French politics as president from 1969 to 1974",Pompidou,Georges Pompidou,1,1,partial
+5161-95931,TEENS IN HISTORY,"In the 1460s this teen, the future husband of Queen Isabella, fought in the Catalonian Wars",King Ferdinand,Ferdinand,1,1,partial
+3069-83625,COLLEGES & UNIVERSITIES,This school's East Lansing campus has the USA's largest college food service operation,Michigan State,Michigan State University,1,1,partial
+4644-7521,FOREIGN TRAVEL,"On entering the U.K., if you have anything to declare (besides ""They talk funny here""), see one of these officers",customs,a customs officer,1,1,partial
+3889-88003,WOMEN'S FIRSTS,"Calling herself a conservative & conservationist, Gale Norton is the first woman to head this cabinet dept.",Department of the Interior,Interior,1,0,none_close
+5740-110837,TRANSFORMED FOOD,A cucumber that's put in a solution called brine becomes this,a pickle,pickles,1,1,fuzzy
+5474-70878,ARCHITECTURE,"The ""glass skyscraper"" architect Ludwig Mies added this, his mother's surname, to his own",van der Rohe,Mies van der Rohe,1,1,partial
+5545-49730,GEMS & JEWELS,"For their resemblance to plant foliage, inclusions that cloud this green gem are called jardin",emeralds,emerald,1,1,fuzzy
+3575-35703,AROUND THE HOUSE,They're polarized for your safety with one prong wider than the other so they can be inserted one way only,Plug,a two-prong plug,0,1,partial
+3790-43781,THAT '70s SHOW,Much of this sitcom involved the goings on at WJM-TV in Minneapolis,The Mary Tyler Moore Show,Happy Days,0,0,none_far
+5475-82821,19th CENTURY LIT,"His ""Ode to the West Wind"" was ""chiefly written in a wood that skirts the Arno, near Florence""",Shelley,Percy Bysshe Shelley,1,1,partial
+5750-62402,FATHER TIME,"In 1989 Father Time went to Switzerland to get Franz Josef II, prince of this small neighbor since 1938",Lichtenstein,Liechtenstein,1,1,fuzzy
+5686-4752,HEISMAN WINNERS,"Sam Bradford, the most recent winner of the Heisman, attended a university in this conference",the Big 12,the Big Ten,0,1,fuzzy
+6265-85336,THE WORLD PRESS,Translate the name of Tulsa's leading newspaper into French & you have this Paris daily,Le Monde,The Tulsa World,0,0,none_far
+5314-79056,QUAY TO THE CITY,"We wonder whether a ""steamroller"" was used to form the many quays of this German city chartered in 1607",Mannheim,Hamburg,0,0,none_far
+1-84531,FOREIGN CUISINE,"A British variety is called ""bangers"", a Mexican variety, ""chorizo""",sausage,sausage,1,1,exact
+4206-50161,VETERINARY AFFAIRS,"Vets use antibiotics on fish suffering from ""rot"" of this, whether dorsal or caudal",fin,fins,1,1,partial
+5310-75502,BOOKS,"""The Big Honey Hunt"", published in 1962, was the first in a series of books about this bear family",the Berenstain Bears,the Grizzly Bears,0,0,none_close
+5693-49452,CHECK THE NEWSPAPER,"This Detroit paper has a 2-word name, a guarantee of the First Amendment",the Free Press,The Detroit Free Press,1,1,partial
+1250-37704,MYTHOLOGY,Venus drove a flying chariot pulled by these elegant white birds,swans,Peacocks,0,0,none_far
+4356-65611,"STARTS & ENDS WITH ""C""",Adjective that describes a chemical such as lye that can burn or eat away another substance,caustic,corrosive,0,0,none_far
+1837-86389,PRESIDENTIAL MOMS,Abigail Smith,John Quincy Adams,John Adams,0,0,none_close
+3374-110533,MODERN DESIGN,Futura & Helvetica are 20th century styles of this,Typefaces,typeface,1,1,fuzzy
+3298-57233,BOWL GAMES,"The Georgia Dome is the home of the Heritage Bowl, as well as this game",Peach Bowl,the Sugar Bowl,0,0,none_close
+5589-33326,SYMPHONY FOR THE DEVIL,"It was a ""New World"" for this Czech after his comic opera ""The Devil and Kate"" opened in Prague in 1899",Dvorak,Antonin Dvorak,1,1,partial
+2762-37160,MUSEUMS,"This playwright's home in Taganrog, Russia is now preserved as a museum",Chekhov,Anton Chekhov,1,1,partial
+4519-64039,FOREIGN FILM OSCAR NATIONS,"1979: ""The Tin Drum""",Germany,West Germany,1,1,partial
+4243-71168,A LITERARY TOUR,"See the gardens or ride the rides in this Moscow locale, the title setting for a Martin Cruz Smith novel",Gorky Park,the Kremlin,0,0,none_far
+2762-37125,WEIGHTS & MEASURES,"In the metric system, dkL stands for this unit",a dekaliter,deciliter,0,0,none_close
+4561-26444,"CROSSWORD CLUES ""S""","""Baby"" bird (5)",stork,a sparrow,0,0,none_far
+4519-64054,WALTER WORLD,"One of his novels includes the line ""Ye maun Ken, the laird there bought a' thir beasts frae me to munt his troop""",Sir Walter Scott,Walter Scott,1,1,partial
+5503-73901,HE WAS PRESIDENT WHEN...,A jury convicted Oliver North of obstruction of Congress,Reagan,Ronald Reagan,1,1,partial
+3025-95708,WORDS OF THE '60s,These 2 birds represented conciliatory & aggressive attitudes toward war,Doves & hawks,dove & hawk,1,1,fuzzy
+5778-81556,A HILL OF BEANS,"The name of this bean means ""painted"" in Spanish",pinto,pintado,0,0,none_close
+1103-14469,WORD PLAY,"Wally & the Beaver, or the axlike knives they'd use to cut meat",Cleavers,a cleaver,1,1,fuzzy
+2670-105224,FUN FOOD,"Frankenberry, Booberry & Count Chocula are types of these made by General Mills",Breakfast Cereals,cereal,1,0,none_close
+5201-55252,BEVERAGES,The Valencia type of this fruit is good for juice,orange,oranges,1,1,fuzzy
+5590-110924,COSMETIC PROCEDURE,"At Shizuka NY Day Spa, nightingdale droppings go into a trendy facial named for these lovely Japanese entertainers",geishas,geisha,1,1,fuzzy
+4973-58049,"I'LL NEED SOME ""ID""","A song popular at the turn of the last century said that she was ""sweet as apple cider""",Ida,"""Ida B. Wells""",0,1,partial
+5590-110931,"""C""-SECTION","A scientific device of these devices, like Casio's FX-300MS, is helpful with logarithms & trigonometry",a calculator,calculators,1,1,fuzzy
+3154-19496,HISTORIES,"The author of ""The Gallic War"" wrote in third person referring to himself by this one-word title",Caesar,Julius Caesar,1,1,partial
+3409-9026,"""DREAM""Y SONGS","1 of 2 ""dream""y Top 20 songs recorded by Cass Elliott with The Mamas and The Papas","""California Dreamin'"" & ""Dream a Little Dream of Me""","""California Dreamin'"" & ""California Girls""",0,0,none_close
+4243-71135,ATHLETES' RHYME TIME,Armstrong's furtive looks,Lance's glances,Lance's sneaks,0,0,none_close
+306-67314,ART,"In 1517, this French king & patron of Da Vinci orig. bought the “Mona Lisa” to hang in his bathroom",Francois I,Francis I,1,1,fuzzy
+3540-23211,COLORADO,"Of 4, 54, or 104, the number of peaks over 14,000 feet you'll find to climb in Colorado",54,4,0,0,none_close
+5589-33308,SHADES OF GRAY & WHITE,"Substance for which President Gbagbo's ""coastal"" country is named",Ivory Coast,Ivory,1,0,none_close
+5750-62383,"O BROTHER, WHERE ART THOU?","Thou wishest to party in this South American city & climb its 1,325-foot Sugar Loaf Mountain, verily",Rio,Rio de Janeiro,1,1,partial
+3790-43783,BEATING THE ODDS,"Afflicted with cerebral palsy, Christy Brown not only painted with this appendage, he also wrote books & poetry",his left foot,his mouth,0,0,none_close
+5806-91582,NEW TO THE OXFORD ENGLISH DICTIONARY,"High-quality marbled beef, or an NBA MVP",Kobe,a steak,0,0,none_far
+5260-41882,"NUDIST, BUDDHIST, OR CUBIST",Phil Jackson,Buddhist,Cubist,0,0,none_close
+5327-15125,WOMEN AUTHORS,"In ""The Janeites"", a story by Rudyard Kipling, a group of soldiers have a deep admiration for this author",Jane Austen,Jane Austen,1,1,exact
+5260-41895,CHARLES GOT CHARGED,"After his Lincoln Savings & Loan failed, costing taxpayers $2.6 billion, this man was convicted in 1992",Charles Keeting,Charles Keating,1,1,fuzzy
+505-111399,PHILOSOPHY,"G. Santayana, said, ""Those who cannot remember the past are condemned to"" do this",to repeat it,repeat it,1,1,partial
+3667-96874,BROWNSVILLE,You'll find this shade of brown in the name Audrey Hepburn,auburn,Burgundy,0,0,none_close
+4958-56405,I'LL HAVE THE BEEF,"You don't expect me to swallow this beef stomach lining that comes in honeycomb, pocket & smooth varieties, do you?",tripe,beef tripe,1,1,partial
+4519-64068,FIELDS OF SCIENCE,The strength of this type of field is expressed in volts per meter,electrical field,electric field,1,1,fuzzy
+1837-86429,BALLET,"Giselle kills herself with one of these weapons which belongs to her noble lover, Albrecht",a sword,a dagger,0,0,none_far
+5874-21433,DIET & EXERCISE BOOKS,"Florida doctor Arthur Agatston's book for this diet includes chapters on ""Good Carbs, Bad Carbs"" & ""Good Fats, Bad Fats""",South Beach,the South Beach Diet,1,1,partial
+3172-45228,SHORT STORY WRITERS,"It's thought that this ""Gift Of The Magi"" author partly took his pen name from a prison guard",O. Henry (William Sydney Porter),O. Henry,1,1,exact
+5545-49707,TRIPLE DOUBLE-LETTER WORDS,"In the U.S. House of Representatives, these include Agriculture, Judiciary & Ways & Means",committees,Committees,1,1,exact
+6265-85335,BOTTLES OF WATER,"In 1988 ""S."" this was the first Italian mineral water to be exported to France",Pellegrino,San Pellegrino,1,1,partial
+3409-9030,BRITISH PRIME MINISTERS,1990-1997,John Major,John Major,1,1,exact
+1103-14482,"""D"" IN LITERATURE","He never finished writing his novel ""Netochka Nezvanova"" because he was sent to Siberia",(Fyodor) Dostoevsky,Dostoyevsky,1,1,fuzzy
+1-84547,'50'S TV,"Occupation of Richard Diamond, Peter Gunn & Mike Hammer",private eyes (or private detectives),Private detective,1,1,fuzzy
+5051-16240,ROYAL DYNASTIES,France's Louis XVI (1774-1792),Bourbon,the Bourbon Dynasty,1,1,partial
+3226-113492,CONSTRUCTION,Class A doors have a 3-hour rating for enduring this,Fire,fire,1,1,exact
+5201-55242,_____ OF _____,"How could you desert me in my this--it was Wednesday, from 2:15 to 3:15 in the afternoon",hour of need,sleep,0,0,none_far
+5590-110943,"""C""-SECTION",This type of pony got its name from a Native American tribe of Oregon,Cayuse,a Chinook,0,0,none_far
+3540-23242,WHO'S IN CHARGE HERE?,"From Greek for ""The Best"", it's the elite, or government by them",Aristocracy,oligarchy,0,0,none_far
+2811-108575,NATURE,"Bell peppers, tobacco, & henbane are members of this sometimes deadly plant family",nightshade,the nightshade family,1,1,partial
+1-84545,ACTORS & ROLES,"Sam Shepard played this barrier breaker in ""The Right Stuff""",Colonel Chuck Yeager,Chuck Yeager,1,0,none_close
+5778-81516,MUSIC'S MISSING PERSONS,"Bo Donaldson and The Heywoods: ""____ Don't Be A Hero""",Billy,Bo,0,0,none_far
+5577-32919,VWLLSS CNTRS,BNN,Benin,the Boston Globe,0,0,none_far
+3203-89149,WAX MUSEUMS,You'll find this city's wax museum near the rock where the Pilgrims disembarked,Plymouth,Plymouth,1,1,exact
+1103-14463,MOVIE TRIVIA,Jimmy Cagney's sister Jeanne played George M. Cohan's sister Josie in this movie classic,Yankee Doodle Dandy,"""The Merry Widow""",0,0,none_far
+4335-790,WEATHER WORLD,"In Venezuela, this ""season"" is from April to October; in the mountains of Peru, from November to March",rainy season,dry season,0,0,none_close
+4958-56391,FAMILIAR SONGS,This title aerialist of a song that dates back to the 1860s has stolen the singer's girl away,"""The Daring Young Man On The Flying Trapeze""","""The Girl That I Left Behind""",0,0,none_far
+621-59404,THE OLYMPICS,"It's said after Bob Beamon's 1968 world record, a competitor remarked, ""You have destroyed this event""",the running long-jump,the long jump,1,0,none_close
+5990-63088,TABLE OF CONTINENTS,It's the continent with the second-largest population,Africa,Asia,0,0,none_close
+4973-58024,"""D""UDE!",This prime minister led Canada into the 1960s,(John) Diefenbaker,Pierre Trudeau,0,0,none_far
+4171-44934,"THE ""FIFTH"" ELEMENT",Deuteronomy,the fifth book of the Bible,the fifth book of the Old Testament,1,0,none_close
+6265-85318,THE WORLD PRESS,The Communist newspaper Granma was named for the yacht sailed from Mexico to Cuba in 1956 by rebels led by him,Castro,Fidel Castro,1,1,partial
+1255-54416,U.S. STATES,It contains both the highest & lowest points in the lower 48 states,California,Colorado,0,0,none_close
+4663-23773,WHOSE LIME IS IT ANYWAY?,The headquarters of this world famous insurance company & underwriter is on Lime Street in London,Lloyds,Lloyd's of London,1,1,partial
+4705-39659,LEFTIES,Kermit the Frog is left-handed & so was this famous creator of his,Jim Henson,Walt Disney,0,0,none_far
+5990-63078,A WINE-WINE SITUATION,White wine can come from a white grape or from a darker grape with this removed,its skin,the skin,1,0,none_close
+5750-62391,FATHER TIME,"After 144 years of good times & hard time, this Illinois prison where Jake Blues did time closed in 2002",Joliet,Alcatraz,0,0,none_far
+4335-800,IT'S A DATE!,"It's Bird Day in Oklahoma, & a popular date for pole dancing",May 1,March 14,0,0,none_close
+2994-70190,THE KOREAN WAR,During the war the standard one of these for army use was the M-1,rifles,rifle,1,1,fuzzy
+6143-44017,DO ASK,"This 1858 poem asks, ""Why don't you speak for yourself, John?""",The Courtship of Miles Standish,"""The Raven""",0,0,none_far
+3790-43786,THE BAR EXAM,This balloon–shaped stemmed goblet that narrows at the top is used especially for brandy,a snifter,a snifter,1,1,exact
+1255-54431,THE 20TH CENTURY,In 1963 this was set up as a link between the White House & the Kremlin,The Hot Line,the hotline,1,1,fuzzy
+6282-23624,PATENTS OF WELL-KNOWN FOLKS,"Patented March 1, 1921 was an improved ""Diver's suit"" by this escape artist",Houdini,Harry Houdini,1,1,partial
+4663-23757,19th CENTURY AMERICA,This Californian died still trying to get congress to reimburse him for all that gold on his mill site he lost out on,(John) Sutter,John Sutter,1,1,exact
+5317-71393,LADIES' DAY,"The recording artist now billed simply as this said, ""People have so much emotion... toward the word Yoko""",Ono,Yoko Ono,1,1,partial
+5161-95900,"YOU GET AN ""A""","...in French, if you remember this French word for ""friend""",ami,ami,1,1,exact

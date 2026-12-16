@@ -1,0 +1,32 @@
+{
+  "raw": 216930,
+  "kept": 193399,
+  "dropped_daily_double_or_bad_value": 6034,
+  "dropped_media": 13919,
+  "final_jeopardy": 3575,
+  "dropped_other_round": 3,
+  "n_train_a": 20000,
+  "n_train_b": 30000,
+  "n_dev": 5014,
+  "n_test": 5000,
+  "n_final_jeopardy": 3575,
+  "category_types_test": {
+    "geography": 545,
+    "wordplay": 794,
+    "other": 2058,
+    "science": 266,
+    "pop_culture": 580,
+    "literature_arts": 485,
+    "history": 272
+  },
+  "values_test": {
+    "1": 532,
+    "2": 1050,
+    "3": 496,
+    "4": 996,
+    "5": 508,
+    "6": 467,
+    "8": 460,
+    "10": 491
+  }
+}

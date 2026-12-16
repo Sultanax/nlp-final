@@ -1,0 +1,44 @@
+{
+  "args": {
+    "feats_dir": "runs/answer_model/feats",
+    "features": "answer",
+    "layer": 21,
+    "logprob_feats": true,
+    "loss": "bce",
+    "use_value": true,
+    "condition_on_penalty": false,
+    "hidden": 256,
+    "dropout": 0.1,
+    "epochs": 50,
+    "patience": 5,
+    "batch_size": 512,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "eval_lams": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "name": "abl_bce_lp",
+    "preds_dir": "results/preds",
+    "save_dir": null
+  },
+  "seeds": {
+    "0": {
+      "dev_loglik": -0.43848076462745667
+    },
+    "1": {
+      "dev_loglik": -0.43977195024490356
+    },
+    "2": {
+      "dev_loglik": -0.4379679262638092
+    }
+  }
+}

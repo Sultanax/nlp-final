@@ -1,0 +1,10 @@
+data/raw/
+runs/
+runs_toy/
+results/
+results_toy/
+models/
+__pycache__/
+*.pt
+.pytest_cache/
+hand_check.csv

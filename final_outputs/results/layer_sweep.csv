@@ -1,0 +1,13 @@
+layer,position,dev_auroc
+7,prompt,0.7063
+7,answer,0.7381
+10,prompt,0.7302
+10,answer,0.7589
+14,prompt,0.7533
+14,answer,0.801
+18,prompt,0.7742
+18,answer,0.7834
+21,prompt,0.7828
+21,answer,0.8215
+28,prompt,0.7685
+28,answer,0.8064

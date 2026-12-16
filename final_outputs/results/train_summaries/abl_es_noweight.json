@@ -1,0 +1,56 @@
+{
+  "args": {
+    "feats_dir": "runs/answer_model/feats",
+    "features": "answer",
+    "layer": 21,
+    "logprob_feats": false,
+    "loss": "expected_score_unweighted",
+    "use_value": true,
+    "condition_on_penalty": false,
+    "hidden": 256,
+    "dropout": 0.1,
+    "epochs": 50,
+    "patience": 5,
+    "batch_size": 512,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "eval_lams": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "name": "abl_es_noweight",
+    "preds_dir": "results/preds",
+    "save_dir": null
+  },
+  "seeds": {
+    "0": {
+      "dev_coryat_lam0.25": 369.26605224609375,
+      "dev_coryat_lam0.5": 311.4678955078125,
+      "dev_coryat_lam1.0": 220.861572265625,
+      "dev_coryat_lam2.0": 131.87075805664062,
+      "dev_coryat_lam4.0": 41.52373504638672
+    },
+    "1": {
+      "dev_coryat_lam0.25": 372.4072570800781,
+      "dev_coryat_lam0.5": 310.6501770019531,
+      "dev_coryat_lam1.0": 225.1695098876953,
+      "dev_coryat_lam2.0": 132.6685333251953,
+      "dev_coryat_lam4.0": 51.69525146484375
+    },
+    "2": {
+      "dev_coryat_lam0.25": 370.33306884765625,
+      "dev_coryat_lam0.5": 307.3992614746094,
+      "dev_coryat_lam1.0": 225.76785278320312,
+      "dev_coryat_lam2.0": 137.73434448242188,
+      "dev_coryat_lam4.0": 36.77702713012695
+    }
+  }
+}
