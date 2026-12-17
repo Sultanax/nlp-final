@@ -50,6 +50,7 @@ else
 fi
 DATA=$WORK/data
 AM=$WORK/answer_model
+FEAT_ARGS=${FEAT_ARGS:-"--batch_size 32"}
 # Features with all three reading spots. A new folder name, so features saved by older code (end marker only) are
 # never reused by mistake.
 FEATS=$AM/feats_spots
@@ -76,7 +77,7 @@ done
 echo "== 4. features at every swept layer (before answering, last answer token, end marker) + token log-probs"
 for split in dev test train_b; do
   [[ -f $FEATS/$split.pt ]] || python -m jbuzz.features --model "$MODEL" --adapter $AM \
-    --input $AM/graded/$split.jsonl --out $FEATS/$split.pt --layers "$LAYERS"
+    --input $AM/graded/$split.jsonl --out $FEATS/$split.pt --layers "$LAYERS" $FEAT_ARGS
 done
 
 echo "== 5. layer / reading-spot sweep (BCE probe, mean dev AUROC over 3 random starts) -> best_layer.json"
@@ -87,7 +88,7 @@ echo "best layer: $BEST_LAYER"
 echo "== 6. clue-only features at the best layer (ablation iii)"
 for split in train_b dev test; do
   [[ -f $FEATS_NOMETA/$split.pt ]] || python -m jbuzz.features --model "$MODEL" --adapter $AM \
-    --input $AM/graded/$split.jsonl --out $FEATS_NOMETA/$split.pt --prompt_style no_meta --layers "$BEST_LAYER"
+    --input $AM/graded/$split.jsonl --out $FEATS_NOMETA/$split.pt --prompt_style no_meta --layers "$BEST_LAYER" $FEAT_ARGS
 done
 cp $FEATS/best_layer.json $FEATS_NOMETA/best_layer.json
 
