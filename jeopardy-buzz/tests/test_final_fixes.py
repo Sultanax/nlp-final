@@ -69,12 +69,25 @@ def test_old_feature_files_refuse_the_spot_they_do_not_have():
 
 
 @pytest.mark.parametrize("text,expected", [
-    (" 85", 0.85), ("100", 1.0), ("0", 0.0), ("90%", 0.9), ("I'd say 70 out of 100", 0.7),
-    ("Tennessee", None), ("", None), ("1984", None), ("150", None),
+    (" 85", 0.85),
+    ("100", 1.0),
+    ("0", 0.0),
+    ("90%", 0.9),
+    (" 70 \n", 0.7),
+    ("I'd say 70 out of 100", None),
+    ("There were 13 colonies", None),
+    ("Tennessee", None),
+    ("", None),
+    ("1984", None),
+    ("150", None),
+    ("-5", None),
+    ("0.85", None),
+    ("101", None),
+    ("85.5", None),
+    ("50/100", None),
 ])
 def test_parse_conf(text, expected):
     assert parse_conf(text) == expected
-
 
 def test_plain_prompt_skips_the_chat_format():
     r = clue("Tennessee")
