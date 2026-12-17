@@ -33,13 +33,8 @@ from tqdm import tqdm
 from .io_utils import read_jsonl, write_json, write_jsonl
 from .modeling import load_model, load_tokenizer
 from .policy import DEFAULT_LAMS, threshold_preds
+from .prompts import format_confidence_question, format_prompt
 
-QUESTION = (
-    "Here is a Jeopardy! clue and a proposed response.\n"
-    "Category: {category}\nClue: {clue}\nProposed response: {pred}\n\n"
-    "How likely is it that the proposed response is correct? "
-    "Reply with a single integer from 0 to 100 and nothing else."
-)
 NUM_RE = re.compile(r"(?<![\d.])\d+")
 
 
@@ -52,10 +47,10 @@ def parse_conf(text):
 
 def build_prompt(tok, r, plain=False):
     """plain=True: no chat format. Our answer model was fine-tuned on plain "Category: ..." text, not chats."""
-    msg = QUESTION.format(category=r["category"], clue=r["clue"], pred=r.get("pred") or "(no answer)")
     if not plain and getattr(tok, "chat_template", None):
-        return tok.apply_chat_template([{"role": "user", "content": msg}], tokenize=False, add_generation_prompt=True)
-    return msg + "\nConfidence:"
+        return tok.apply_chat_template([{"role": "user", "content": format_confidence_question(r)}], tokenize=False,
+                                       add_generation_prompt=True)
+    return format_prompt(r, "confidence")  # exactly the text jbuzz.say_confidence trains on
 
 
 @torch.no_grad()
@@ -81,6 +76,9 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--adapter", default=None, help="LoRA adapter to load, so the answer model rates itself")
     ap.add_argument("--plain_prompt", action="store_true", help="plain text instead of the tokenizer's chat format")
+    ap.add_argument("--also_analytic", action="store_true",
+                    help="also write <name>_analytic: buzz iff confidence > lam/(1+lam), with no tuning on dev. "
+                         "Only fair for a model that was taught to say calibrated numbers")
     ap.add_argument("--dev", required=True)
     ap.add_argument("--test", required=True)
     ap.add_argument("--preds_dir", default="results/preds")
@@ -109,6 +107,9 @@ def main():
                        "correct": np.array([r["correct"] for r in rows]), "value": np.array([r["value"] for r in rows])}
     thr = threshold_preds(args.name, sets["dev"], sets["test"], args.lams,
                           Path(args.preds_dir) / f"{args.name}.jsonl", rule="tuned")
+    if args.also_analytic:
+        threshold_preds(f"{args.name}_analytic", sets["dev"], sets["test"], args.lams,
+                        Path(args.preds_dir) / f"{args.name}_analytic.jsonl", rule="analytic")
     write_json(stats_dir / f"{args.name}.json", stats)
     print(f"dev-tuned thresholds: {thr}")
 

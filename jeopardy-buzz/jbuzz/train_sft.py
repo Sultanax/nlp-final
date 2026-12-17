@@ -8,6 +8,8 @@ Used twice:
     the answer model got it right, else "PASS"); see `python -m jbuzz.baselines rtuning_data`.
       python -m jbuzz.train_sft --train runs/rtuning/train.jsonl --target_field target \
           --init_adapter runs/answer_model --out runs/rtuning/model
+  * Teaching the model to say its confidence: continue from the answer model on the files written by
+    `python -m jbuzz.say_confidence data`.
 
 Loss is token-level cross-entropy on the target tokens only (prompt tokens are masked with -100).
 """
@@ -28,7 +30,8 @@ from .prompts import format_prompt, format_target
 def build_examples(rows, tok, target_field, prompt_style, max_len):
     out = []
     for r in rows:
-        ids, n_p = encode_pair(tok, format_prompt(r, prompt_style), format_target(r[target_field]), max_len)
+        # A row can carry its own prompt_style, so one training file can mix tasks (see jbuzz.say_confidence).
+        ids, n_p = encode_pair(tok, format_prompt(r, r.get("prompt_style", prompt_style)), format_target(r[target_field]), max_len)
         labels = [-100] * n_p + ids[n_p:]
         out.append((ids, labels))
     return out
