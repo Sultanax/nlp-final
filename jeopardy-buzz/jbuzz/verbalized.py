@@ -35,14 +35,20 @@ from .modeling import load_model, load_tokenizer
 from .policy import DEFAULT_LAMS, threshold_preds
 from .prompts import format_confidence_question, format_prompt
 
-NUM_RE = re.compile(r"(?<![\d.])\d+")
+NUM_RE = re.compile(r"([0-9]{1,3})\s*%?")
 
 
 def parse_conf(text):
-    """First whole number in the reply -> confidence in [0, 1], or None if there is none or it is above 100
-    (e.g. the model answered with a year instead of a confidence)."""
-    m = NUM_RE.search(text)
-    return int(m.group()) / 100.0 if m and int(m.group()) <= 100 else None
+    """Parse a standalone integer from 0 to 100 as confidence.
+    Return None for invalid responses.
+    """
+    m = NUM_RE.fullmatch(text.strip())
+    if m is None:
+        return None
+    value = int(m.group(1))
+    if not 0 <= value <= 100:
+        return None
+    return value / 100.0
 
 
 def build_prompt(tok, r, plain=False):
