@@ -21,17 +21,19 @@ for f in answer_model/train_args.json answer_model/graded/dev.jsonl answer_model
   if [[ -f $WORK/$f ]]; then echo "  found    $WORK/$f"; else echo "  MISSING  $WORK/$f (will be redone)"; fi
 done
 # Graded answers belong to one trained model. Never mix old answers with a freshly trained one.
-if [[ ! -f $WORK/answer_model/train_args.json && -d $WORK/answer_model/graded ]]; then
-  echo "The trained Qwen is missing but its old answers are here. Retraining gives a slightly different model, so"
-  echo "move $WORK somewhere else first (mv $WORK ${WORK}_old) and run this again for a clean full run."
-  exit 1
+AM="$WORK/answer_model"
+
+if [[ -d "$AM/graded" ]]; then
+  if [[ ! -f "$AM/train_args.json" ||
+        ! -f "$AM/adapter_config.json" ||
+        ! -f "$AM/adapter_model.safetensors" ]]; then
+    echo "The original Qwen checkpoint is incomplete."
+    echo "Restore the trained adapter before reusing graded answers."
+    exit 1
+  fi
 fi
 
 mkdir -p "$RESULTS/preds"
-# The instruct model's ratings only depend on the answers, so they can be reused if the answers are.
-if [[ -f $WORK/answer_model/graded/test.jsonl && -f $OLD/preds/verbalized.jsonl && ! -f $RESULTS/preds/verbalized.jsonl ]]; then
-  cp "$OLD/preds/verbalized.jsonl" "$RESULTS/preds/verbalized.jsonl"
-fi
 
 # Keep going if the last stage fails, so the zip with the main results is always made.
 STATUS=0
@@ -45,7 +47,23 @@ res, work = map(Path, sys.argv[1:])
 files = [p for p in res.rglob("*") if p.is_file()] + [work / "data/stats.json"]
 files += list(work.glob("answer_model/graded/*.jsonl")) + list(work.glob("rtuning/graded/*.jsonl"))
 for d in work.glob("say_*"):
-    files += list(d.glob("graded/*.jsonl")) + [d / "data_stats.json", d / "dev.jsonl", d / "model/train_log.jsonl", d / "model/train_args.json"]
+    files += list(d.glob("graded/*.jsonl"))
+
+    files += [
+        d / "data_stats.json",
+        d / "dev.jsonl"
+    ]
+
+    files += [
+        p for p in (d / "model").rglob("*")
+        if p.is_file()
+    ]
+
+# Preserve the trained R-Tuning model.
+files += [
+    p for p in (work / "rtuning/model").rglob("*")
+    if p.is_file()
+]
 files += [p for p in (work / "answer_model").glob("*") if p.is_file()] + [work / "answer_model/feats_spots/best_layer.json"]
 with zipfile.ZipFile("final_outputs_v2.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for p in files:
