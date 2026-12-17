@@ -8,6 +8,7 @@ Writes:
   breakdown_<field>.md        Coryat / coverage / precision by category_type, value and era (lam=1)
   risk_coverage.png / .pdf    accuracy-vs-coverage and Coryat-vs-coverage curves for the few main methods
                               (averaged over seeds); risk_coverage_all.png has every method
+  say_confidence*.png / .pdf  before vs after teaching the model to say its confidence (if it was run)
   confident_wrong_<m>.csv     the highest-confidence wrong answers of method m, for labeling
                               near-miss vs made-up (add a column and label by hand)
   bootstrap.md / .csv         paired bootstrap over test clues (lam=1): 95% CI of each method's Coryat and of
@@ -31,18 +32,25 @@ FNAME_RE = re.compile(r"^(?P<method>.+?)(__seed(?P<seed>\d+))?\.jsonl$")
 METRICS = ["coryat", "coverage", "precision", "auroc", "ece", "aurc"]
 # Display order: reference points first, then baselines, then trained heads.
 ORDER = ["oracle", "never_buzz", "always_buzz", "logprob_sum", "logprob_mean", "logprob_first", "verbalized_self", "verbalized_base",
-         "verbalized", "rtuning"]
+         "verbalized", "rtuning", "say_probe", "say_probe_analytic", "say_label", "say_label_analytic"]
 BASELINES = ["logprob_sum", "logprob_mean", "logprob_first", "verbalized_self", "verbalized_base", "verbalized", "rtuning",
              "always_buzz"]
 DEFAULT_PAIRS = ["buzz_es:abl_bce", "buzz_es:abl_es_noweight", "buzz_es_lp:buzz_es", "abl_bce_lp:abl_bce",
                  "buzz_es:abl_es_prompt_only", "abl_wbce:abl_bce", "buzz_es_lp:abl_bce_lp", "abl_bce:logprob_sum",
-                 "abl_bce_lp:logprob_sum", "spot_last_token:spot_end_marker", "verbalized_self:verbalized"]
+                 "abl_bce_lp:logprob_sum", "spot_last_token:spot_end_marker", "verbalized_self:verbalized",
+                 "say_probe:verbalized_self", "say_probe:rtuning", "say_probe:logprob_sum", "say_probe:abl_bce_lp",
+                 "say_probe:say_label", "say_probe:say_probe_analytic"]
 # Main figure: (method, label, color, line style). Few enough lines to tell apart, also in black and white.
 KEY_CURVES = [("abl_bce_lp", "Buzz head (BCE) + token probs", "#257de0", "-"),
               ("logprob_sum", "Sequence probability", "#f47230", "--"),
               ("abl_bce", "Buzz head (BCE), hidden states", "#00b894", "-"),
               ("buzz_es", "Buzz head (expected score), hidden states", "#f2a600", "-."),
               ("verbalized_self", "Verbalized confidence", "#ee7fac", ":")]
+# Before / after teaching the model to say its confidence, against the buzz head that taught it.
+SAY_CURVES = [("abl_bce_lp", "Buzz head (the teacher)", "#257de0", "-"),
+              ("say_probe", "Says confidence, taught by buzz head", "#f47230", "-"),
+              ("say_label", "Says confidence, taught by right/wrong", "#00b894", "--"),
+              ("verbalized_self", "Says confidence, before teaching", "#ee7fac", ":")]
 
 
 def load_preds(preds_dir):
@@ -111,10 +119,10 @@ def mean_curve(preds_m, lam):
     return {k: np.mean([rc[k] for rc in curves], axis=0) for k in ("coverage", "accuracy", "coryat")} if curves else None
 
 
-def plot_key_curves(plt, preds, lam, base_acc, out, min_cov=0.05):
-    """The figure for the paper. Curves start at min_cov: below that they rest on a handful of clues."""
+def plot_key_curves(plt, preds, lam, base_acc, out, curves=None, name="risk_coverage", min_cov=0.05):
+    """The figures for the paper. Curves start at min_cov: below that they rest on a handful of clues."""
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.4))
-    keys = [(m if m in preds else "verbalized" if m == "verbalized_self" else m, *rest) for m, *rest in KEY_CURVES]
+    keys = [(m if m in preds else "verbalized" if m == "verbalized_self" else m, *rest) for m, *rest in curves or KEY_CURVES]
     for m, label, color, style in keys:
         rc = mean_curve(preds[m], lam) if m in preds else None
         if rc is None:
@@ -135,8 +143,30 @@ def plot_key_curves(plt, preds, lam, base_acc, out, min_cov=0.05):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=9, frameon=False)
     fig.tight_layout(rect=(0, 0.17, 1, 1))
-    fig.savefig(out / "risk_coverage.png", dpi=200)
-    fig.savefig(out / "risk_coverage.pdf")
+    fig.savefig(out / f"{name}.png", dpi=200)
+    fig.savefig(out / f"{name}.pdf")
+    plt.close(fig)
+
+
+def plot_reliability(plt, preds, lam, out, min_n=30):
+    """When the model says 70%, is it right 70% of the time? Before vs after teaching."""
+    fig, ax = plt.subplots(figsize=(4.6, 4.4))
+    ax.plot([0, 1], [0, 1], color="#898781", lw=1, label="Perfectly honest")
+    for m, label, color, style in SAY_CURVES[1:]:
+        if m not in preds:
+            continue
+        _, c, _, conf = arrays(preds[m][min(preds[m])][lam])
+        bins = np.minimum((conf * 10).astype(int), 9)
+        pts = [(conf[bins == b].mean(), c[bins == b].mean()) for b in range(10) if (bins == b).sum() >= min_n]
+        ax.plot(*zip(*pts), color=color, ls=style, lw=2, marker="o", ms=6, label=label)
+    ax.set(xlabel="confidence the model says", ylabel="how often it was right", xlim=(-0.02, 1.02), ylim=(-0.02, 1.02))
+    ax.grid(color="#e1e0d9", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(fontsize=8, frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(out / "say_confidence_reliability.png", dpi=200)
+    fig.savefig(out / "say_confidence_reliability.pdf")
     plt.close(fig)
 
 
@@ -282,6 +312,9 @@ def main():
         import matplotlib.pyplot as plt
 
         plot_key_curves(plt, preds, args.main_lam, acc, out)
+        if "say_probe" in preds:
+            plot_key_curves(plt, preds, args.main_lam, acc, out, SAY_CURVES, "say_confidence")
+            plot_reliability(plt, preds, args.main_lam, out)
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
         cmap = plt.get_cmap("tab20")
         for k, m in enumerate(conf_methods):

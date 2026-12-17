@@ -12,6 +12,8 @@
 #   DATA_ARGS="--max_train_a 20000 --max_train_b 30000 --max_eval 5000"   data sizes ("" = use everything)
 #   LAYERS="7,10,14,18,21,-1"          hidden-state layers saved for the layer sweep
 #   SKIP_RTUNING=1                     skip R-Tuning (the most expensive stage)
+#   SKIP_SAY=1                         skip teaching Qwen to say its confidence (the last stage, two fine-tunes)
+#   SAY_TEACHERS="probe"               only the buzz-head teacher (one fine-tune instead of two)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,6 +30,7 @@ if [[ "${1:-}" == "toy" ]]; then
   export JBUZZ_DEVICE=${JBUZZ_DEVICE:-cpu}
   GEN_ARGS="--batch_size 16 --max_new_tokens 8"
   LAYERS=${LAYERS:-all}
+  SAY_ARGS=${SAY_ARGS:-"--n_conf 400 --n_keep 100 --folds 3 --seeds 0 --epochs 10"}
   SEEDS="0 1"
 else
   RAW=${RAW:-data/raw/JEOPARDY_CSV.csv}
@@ -42,6 +45,7 @@ else
   SFT_ARGS=${SFT_ARGS:-"--epochs 1 --batch_size 16 --grad_accum 2 $GC"}
   GEN_ARGS=${GEN_ARGS:-"--batch_size 64"}
   LAYERS=${LAYERS:-7,10,14,18,21,-1}
+  SAY_ARGS=${SAY_ARGS:-}
   SEEDS=${SEEDS:-"0 1 2"}
 fi
 DATA=$WORK/data
@@ -130,9 +134,39 @@ else
   echo "== 9. R-Tuning skipped (SKIP_RTUNING=1)"
 fi
 
+evaluate() {
+  python -m jbuzz.evaluate --preds_dir $PREDS --test $AM/graded/test.jsonl --out $RESULTS
+  for b in abl_bce abl_bce_lp; do   # where does sequence probability disagree with the buzz head?
+    python -m jbuzz.disagreement --preds_dir $PREDS --test $AM/graded/test.jsonl --out $RESULTS --a logprob_sum --b $b
+  done
+}
+
 echo "== 10. evaluate (tables, penalty sweep, breakdowns, bootstrap, plots)"
-python -m jbuzz.evaluate --preds_dir $PREDS --test $AM/graded/test.jsonl --out $RESULTS
-for b in abl_bce abl_bce_lp; do   # where does sequence probability disagree with the buzz head?
-  python -m jbuzz.disagreement --preds_dir $PREDS --test $AM/graded/test.jsonl --out $RESULTS --a logprob_sum --b $b
-done
+evaluate
+echo "main results are saved in $RESULTS/"
+
+# Last on purpose: if anything below fails, every result above is already on disk.
+if [[ "${SKIP_SAY:-0}" != "1" ]]; then
+  echo "== 11. teach a copy of Qwen to say its own confidence (teacher: the buzz head, or the grader's right/wrong)"
+  for teacher in ${SAY_TEACHERS:-probe label}; do
+    SAY=$WORK/say_$teacher
+    [[ -f $SAY/data_stats.json ]] || python -m jbuzz.say_confidence data --teacher $teacher --feats_dir $FEATS \
+      --graded_dir $AM/graded --out $SAY $SAY_ARGS
+    [[ -f $SAY/model/train_args.json ]] || python -m jbuzz.train_sft --model "$MODEL" --init_adapter $AM \
+      --train $SAY/train.jsonl --dev $SAY/dev.jsonl --target_field target --out $SAY/model $SFT_ARGS
+    # The same question, prompt and answers as verbalized_self, so the two are before and after.
+    [[ -f $PREDS/say_$teacher.jsonl ]] || python -m jbuzz.verbalized --model "$MODEL" --adapter $SAY/model \
+      --plain_prompt --also_analytic --name say_$teacher --dev $AM/graded/dev.jsonl --test $AM/graded/test.jsonl \
+      --preds_dir $PREDS
+    # Can it still answer clues as well as before?
+    [[ -f $SAY/graded/test.jsonl ]] || python -m jbuzz.generate --model "$MODEL" --adapter $SAY/model \
+      --input $DATA/test.jsonl --out $SAY/graded/test.jsonl $GEN_ARGS
+    python -m jbuzz.say_confidence check --before $AM/graded/test.jsonl --after $SAY/graded/test.jsonl \
+      --out $RESULTS/say_${teacher}_answers.json
+    cp $SAY/data_stats.json $RESULTS/say_${teacher}_data_stats.json
+    evaluate > $RESULTS/evaluate_with_say.log   # refresh the tables so they include the new rows
+  done
+  echo "== 12. final tables"
+  cat $RESULTS/main_table.md $RESULTS/bootstrap_by_penalty.md
+fi
 echo "done: see $RESULTS/"
